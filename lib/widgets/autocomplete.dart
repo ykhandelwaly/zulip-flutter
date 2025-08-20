@@ -195,6 +195,13 @@ class ComposeAutocomplete extends AutocompleteField<ComposeAutocompleteQuery, Co
 
     final store = PerAccountStoreWidget.of(context);
     final String replacementString;
+
+    final localizations = ZulipLocalizations.of(context);
+    final locale = localizations.localeName;
+    final space = (locale.startsWith('zh') || locale.startsWith('ja') || locale.startsWith('ko'))
+      ? '\u3000' // U+3000 IDEOGRAPHIC SPACE
+      : ' ';     // U+0020 SPACE
+
     switch (option) {
       case EmojiAutocompleteResult(:var candidate):
         replacementString = ':${candidate.emojiName}:';
@@ -208,11 +215,9 @@ class ComposeAutocomplete extends AutocompleteField<ComposeAutocompleteQuery, Co
           // and losing data for the user.
           return;
         }
-        // TODO(i18n) language-appropriate space character; check active keyboard?
-        //   (maybe handle centrally in `controller`)
-        replacementString = '${userMention(user, silent: query.silent, users: store)} ';
+        replacementString = '\${userMention(user, silent: query.silent, users: store)}\$space';
       case WildcardMentionAutocompleteResult(:var wildcardOption):
-        replacementString = '${wildcardMention(wildcardOption, store: store)} ';
+        replacementString = '\${wildcardMention(wildcardOption, store: store)}\$space';
       case UserGroupMentionAutocompleteResult(:final groupId):
         if (query is! MentionAutocompleteQuery) {
           return; // Shrug; similar to `intent == null` case above.
@@ -223,9 +228,7 @@ class ComposeAutocomplete extends AutocompleteField<ComposeAutocompleteQuery, Co
           // and losing data for the group.
           return;
         }
-        // TODO(i18n) language-appropriate space character; check active keyboard?
-        //   (maybe handle centrally in `controller`)
-        replacementString = '${userGroupMention(userGroup.name, silent: query.silent)} ';
+        replacementString = '\${userGroupMention(userGroup.name, silent: query.silent)}\$space';
     }
 
     controller.value = intent.textEditingValue.replaced(

@@ -738,7 +738,7 @@ class MentionAutocompleteView extends AutocompleteView<MentionAutocompleteQuery,
 abstract class AutocompleteQuery {
   AutocompleteQuery(this.raw) {
     _lowercase = raw.toLowerCase();
-    _lowercaseWords = _lowercase.split(' ');
+    _lowercaseWords = _lowercase.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
   }
 
   /// The actual string the user entered.
@@ -982,7 +982,7 @@ class AutocompleteDataCache {
 
   List<String> normalizedNameWordsForUser(User user) {
     return _normalizedNameWordsByUser[user.userId]
-      ??= normalizedNameForUser(user).split(' ');
+      ??= normalizedNameForUser(user).split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
   }
 
   final Map<int, String?> _normalizedEmailsByUser = {};
@@ -1003,7 +1003,7 @@ class AutocompleteDataCache {
 
   List<String> lowercaseNameWordsForUserGroup(UserGroup userGroup) {
     return _lowercaseNameWordsByUserGroup[userGroup.id]
-      ??= lowercaseNameForUserGroup(userGroup).split(' ');
+      ??= lowercaseNameForUserGroup(userGroup).split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
   }
 
   void invalidateUser(int userId) {
